@@ -1,0 +1,6 @@
+{
+  "name": "ZVape",
+  "description": "Online vape storefront featuring e-liquids, salt nicotine, disposable devices, age verification, and customer accounts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -6,6 +6,7 @@ import { AccountDropdown } from './AccountDropdown';
 import { ZVapeLogo } from './ZVapeLogo';
 
 interface HeaderProps {
+  currentRoute: AppRoute;
   searchQuery: string;
   selectedCategory: string;
   cartCount: number;
@@ -15,6 +16,7 @@ interface HeaderProps {
   onSelectedCategoryChange: (value: string) => void;
   onSearchSubmit: () => void;
   onNavigate: (route: AppRoute) => void;
+  onGoHome: () => void;
   onSelectSection: (sectionId: string) => void;
   onOpenCart: () => void;
   onLogout: () => void;
@@ -22,6 +24,7 @@ interface HeaderProps {
 }
 
 export function Header({
+  currentRoute,
   searchQuery,
   selectedCategory,
   cartCount,
@@ -31,6 +34,7 @@ export function Header({
   onSelectedCategoryChange,
   onSearchSubmit,
   onNavigate,
+  onGoHome,
   onSelectSection,
   onOpenCart,
   onLogout,
@@ -60,7 +64,23 @@ export function Header({
     onSearchSubmit();
   };
 
+  const resolveNavRoute = (label: string): AppRoute | null => {
+    const lower = label.toLowerCase();
+    if (lower.includes('e-liquid')) return 'e-liquids';
+    if (lower.includes('salt')) return 'salt-nicotine';
+    if (lower.includes('disposable')) return 'disposables';
+    if (lower.includes('clearance')) return 'clearance';
+    if (lower.includes('brand')) return 'brands';
+    return null;
+  };
+
   const handleNavClick = (label: string, hasDropdown: boolean, filterKey?: string) => {
+    const targetRoute = resolveNavRoute(label);
+    if (targetRoute) {
+      setOpenNavDropdown(null);
+      onNavigate(targetRoute);
+      return;
+    }
     if (hasDropdown) {
       setOpenNavDropdown((prev) => (prev === label ? null : label));
       return;
@@ -69,7 +89,7 @@ export function Header({
     if (filterKey && filterKey !== 'all') {
       onSelectSection(filterKey);
     } else {
-      onSelectSection('e-liquids');
+      onNavigate('clearance');
     }
   };
 
@@ -90,12 +110,7 @@ export function Header({
           {/* Logo */}
           <button
             type="button"
-            onClick={() => {
-              onNavigate('home');
-              onSearchQueryChange('');
-              onSelectedCategoryChange('All categories');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+            onClick={onGoHome}
             className="flex shrink-0 cursor-pointer items-center focus:outline-none"
             aria-label="ZVape Home"
           >
@@ -213,74 +228,98 @@ export function Header({
       <nav ref={navRef} className="border-b border-[#E5E7EB] bg-white" aria-label="Main navigation">
         {/* Desktop nav */}
         <div className="mx-auto hidden max-w-[1320px] items-center justify-center gap-7 px-6 py-3 lg:flex">
-          {NAV_ITEMS.map((item) => (
-            <div key={item.label} className="relative">
-              <button
-                type="button"
-                onClick={() => handleNavClick(item.label, item.hasDropdown, item.filterKey)}
-                className={`flex cursor-pointer items-center gap-1 text-[13px] font-medium transition-colors ${
-                  openNavDropdown === item.label
-                    ? 'text-[#00B8D4]'
-                    : 'text-[#374151] hover:text-[#00B8D4]'
-                }`}
-              >
-                <span>{item.label}</span>
-                {item.hasDropdown && (
-                  <ChevronDown
-                    className={`h-3.5 w-3.5 text-[#6B7280] transition-transform duration-150 ${
-                      openNavDropdown === item.label ? 'rotate-180 text-[#00B8D4]' : ''
-                    }`}
-                  />
-                )}
-              </button>
+          <button
+            type="button"
+            onClick={onGoHome}
+            className={`cursor-pointer border-b-2 pb-0.5 text-[13px] font-semibold transition-colors ${
+              currentRoute === 'home'
+                ? 'border-[#00B8D4] text-[#00B8D4]'
+                : 'border-transparent text-[#111827] hover:text-[#00B8D4]'
+            }`}
+          >
+            Home
+          </button>
+          {NAV_ITEMS.map((item) => {
+            const targetRoute = resolveNavRoute(item.label);
+            const isActive = targetRoute !== null && currentRoute === targetRoute;
+            return (
+              <div key={item.label} className="relative">
+                <button
+                  type="button"
+                  onClick={() => handleNavClick(item.label, item.hasDropdown, item.filterKey)}
+                  className={`flex cursor-pointer items-center gap-1 border-b-2 pb-0.5 text-[13px] font-medium transition-colors ${
+                    isActive || openNavDropdown === item.label
+                      ? 'border-[#00B8D4] text-[#00B8D4]'
+                      : 'border-transparent text-[#374151] hover:text-[#00B8D4]'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {item.hasDropdown && (
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 text-[#6B7280] transition-transform duration-150 ${
+                        openNavDropdown === item.label ? 'rotate-180 text-[#00B8D4]' : ''
+                      }`}
+                    />
+                  )}
+                </button>
 
-              {item.hasDropdown && openNavDropdown === item.label && item.subItems && (
-                <div className="animate-dropdown-in absolute left-0 top-[calc(100%+12px)] z-40 w-52 rounded-md border border-gray-100 bg-white py-2 shadow-lg">
-                  {item.subItems.map((sub) => (
-                    <button
-                      key={sub}
-                      type="button"
-                      onClick={() => {
-                        setOpenNavDropdown(null);
-                        if (item.filterKey && item.filterKey !== 'all') {
-                          onSelectSection(item.filterKey);
-                        } else {
-                          onSelectSection('e-liquids');
-                        }
-                      }}
-                      className="block w-full cursor-pointer px-4 py-2 text-left text-[13px] text-[#374151] transition-colors hover:bg-[#E0F7FA] hover:text-[#009FB8]"
-                    >
-                      {sub}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          ))}
+                {item.hasDropdown && openNavDropdown === item.label && item.subItems && (
+                  <div className="animate-dropdown-in absolute left-0 top-[calc(100%+12px)] z-40 w-52 rounded-md border border-gray-100 bg-white py-2 shadow-lg">
+                    {item.subItems.map((sub) => (
+                      <button
+                        key={sub}
+                        type="button"
+                        onClick={() => {
+                          setOpenNavDropdown(null);
+                          onNavigate(targetRoute ?? 'e-liquids');
+                        }}
+                        className="block w-full cursor-pointer px-4 py-2 text-left text-[13px] text-[#374151] transition-colors hover:bg-[#E0F7FA] hover:text-[#009FB8]"
+                      >
+                        {sub}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
 
         {/* Mobile nav drawer */}
         {mobileMenuOpen && (
           <div className="border-t border-gray-100 bg-white px-4 py-3 lg:hidden">
             <div className="flex flex-col divide-y divide-gray-100">
-              {NAV_ITEMS.map((item) => (
-                <button
-                  key={item.label}
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    if (item.filterKey && item.filterKey !== 'all') {
-                      onSelectSection(item.filterKey);
-                    } else {
-                      onSelectSection('e-liquids');
-                    }
-                  }}
-                  className="flex items-center justify-between py-2.5 text-left text-[14px] font-medium text-[#374151]"
-                >
-                  <span>{item.label}</span>
-                  {item.hasDropdown && <ChevronDown className="h-4 w-4 text-gray-400" />}
-                </button>
-              ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onGoHome();
+                }}
+                className="flex items-center justify-between py-2.5 text-left text-[14px] font-semibold text-[#00B8D4]"
+              >
+                <span>Home</span>
+              </button>
+              {NAV_ITEMS.map((item) => {
+                const targetRoute = resolveNavRoute(item.label);
+                return (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onNavigate(targetRoute ?? 'clearance');
+                    }}
+                    className={`flex items-center justify-between py-2.5 text-left text-[14px] font-medium ${
+                      targetRoute && currentRoute === targetRoute
+                        ? 'text-[#00B8D4]'
+                        : 'text-[#374151]'
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    {item.hasDropdown && <ChevronDown className="h-4 w-4 text-gray-400" />}
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}

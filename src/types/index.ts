@@ -42,4 +42,12 @@ export interface UserProfile {
   avatar: string;
 }
 
-export type AppRoute = 'home' | 'login' | 'signup';
+export type AppRoute =
+  | 'home'
+  | 'e-liquids'
+  | 'salt-nicotine'
+  | 'disposables'
+  | 'brands'
+  | 'clearance'
+  | 'login'
+  | 'signup';

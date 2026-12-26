@@ -71,7 +71,11 @@ function SocialCircles() {
   );
 }
 
-export function Footer() {
+interface FooterProps {
+  onGoHome: () => void;
+}
+
+export function Footer({ onGoHome }: FooterProps) {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
 
@@ -87,7 +91,14 @@ export function Footer() {
       <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-10 px-6 py-12 sm:grid-cols-2 lg:grid-cols-[1.1fr_1.15fr_0.95fr_1.2fr] lg:py-14">
         {/* Column 1: Brand Logo & Contact */}
         <div>
-          <ZVapeLogo variant="light" className="h-11 w-auto" />
+          <button
+            type="button"
+            onClick={onGoHome}
+            className="cursor-pointer focus:outline-none"
+            aria-label="Return to ZVape Home"
+          >
+            <ZVapeLogo variant="light" className="h-11 w-auto" />
+          </button>
           <a
             href="mailto:info@flawlessvapeshop.com"
             className="mt-3 block text-[12px] text-[#00B8D4] transition-colors hover:underline"
@@ -95,6 +106,13 @@ export function Footer() {
             info@flawlessvapeshop.com
           </a>
           <SocialCircles />
+          <button
+            type="button"
+            onClick={onGoHome}
+            className="mt-5 cursor-pointer rounded-[2px] border border-white/25 px-4 py-1.5 text-[12px] font-medium text-white transition-colors hover:border-[#00B8D4] hover:bg-[#00B8D4]"
+          >
+            Back to Home
+          </button>
         </div>
 
         {/* Column 2: Our Goal */}

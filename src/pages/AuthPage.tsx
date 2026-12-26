@@ -1,4 +1,4 @@
-import { Eye, EyeOff } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { ZVapeLogo } from '../components/ZVapeLogo';
 import { MEDIA } from '../data/catalog';
@@ -106,6 +106,15 @@ export function AuthPage({ mode, onNavigate, onSuccess }: AuthPageProps) {
 
         {/* Right overlapping white card panel */}
         <div className="relative z-10 flex w-full flex-col justify-center bg-white px-7 py-10 sm:px-12 lg:-ml-10 lg:w-[52%] lg:rounded-l-[40px] lg:px-16 lg:py-12">
+          <button
+            type="button"
+            onClick={() => onNavigate('home')}
+            className="mb-6 flex w-fit cursor-pointer items-center gap-1.5 rounded-full border border-gray-200 px-3.5 py-1.5 text-[12.5px] font-medium text-[#374151] transition-colors hover:border-[#00B8D4] hover:bg-[#E0F7FA] hover:text-[#009FB8] lg:mb-4"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to Home</span>
+          </button>
+
           <div className="mx-auto w-full max-w-[390px]">
             {/* ZVAPE Logo linking back to storefront */}
             <button

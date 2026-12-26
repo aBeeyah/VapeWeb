@@ -1,4 +1,5 @@
-import { X } from 'lucide-react';
+import { ArrowLeft, Home, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { FeaturedBrands } from '../components/FeaturedBrands';
 import { FeaturedCategories } from '../components/FeaturedCategories';
 import { HeroCarousel } from '../components/HeroCarousel';
@@ -26,6 +27,16 @@ export function HomePage({
   onSelectCategory,
   onSelectProduct,
 }: HomePageProps) {
+  const [showBackHome, setShowBackHome] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowBackHome(window.scrollY > 450);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const hasFilter =
     searchQuery.trim().length > 0 ||
     selectedCategory !== 'All categories' ||
@@ -66,14 +77,24 @@ export function HomePage({
               {selectedCategory !== 'All categories' ? ` in ${selectedCategory}` : ''}
               {activeBrandFilter ? ` • Brand: ${activeBrandFilter}` : ''}
             </span>
-            <button
-              type="button"
-              onClick={onClearFilters}
-              className="flex cursor-pointer items-center gap-1 font-semibold text-[#00B8D4] hover:text-[#009FB8]"
-            >
-              <X className="h-3.5 w-3.5" />
-              Clear filter
-            </button>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={onClearFilters}
+                className="flex cursor-pointer items-center gap-1 rounded border border-[#00B8D4] px-3 py-1 text-[12px] font-semibold text-[#00B8D4] transition-colors hover:bg-[#00B8D4] hover:text-white"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Back to Home
+              </button>
+              <button
+                type="button"
+                onClick={onClearFilters}
+                className="flex cursor-pointer items-center gap-1 font-semibold text-[#4B5563] hover:text-[#111827]"
+              >
+                <X className="h-3.5 w-3.5" />
+                Clear filter
+              </button>
+            </div>
           </div>
           {filteredProducts.length > 0 ? (
             <ProductSection
@@ -124,6 +145,21 @@ export function HomePage({
       />
 
       <FeaturedBrands onSelectBrand={onSelectBrand} />
+
+      {showBackHome && (
+        <button
+          type="button"
+          onClick={() => {
+            onClearFilters();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          className="fixed bottom-6 right-6 z-30 flex cursor-pointer items-center gap-2 rounded-full bg-[#111827] px-4 py-2.5 text-[12.5px] font-semibold text-white shadow-lg transition-all hover:bg-[#00B8D4]"
+          aria-label="Return to homepage top"
+        >
+          <Home className="h-4 w-4" />
+          <span>Back to Home</span>
+        </button>
+      )}
     </main>
   );
 }
